@@ -3,18 +3,20 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <link rel="manifest" href="manifest.json">
-<title>Bud-E v8</title>
+<title>Bud-E v8.6</title>
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;padding:0;background:#0f0f0f;font-family:sans-serif;overflow:hidden}
 .bezel{width:100%;height:100dvh;background:#fff;padding:10px;display:flex;flex-direction:column}
 .body{flex:1;background:#0f0f0f;border-radius:16px;padding:14px;display:flex;flex-direction:column;min-height:0}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-shrink:0}
+.tleft{display:flex;align-items:center;gap:6px}
 .led{width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;display:inline-block;margin-right:8px}
 .led.busy{background:#eab308;box-shadow:0 0 8px #eab308}
 .led.err{background:#ef4444;box-shadow:0 0 8px #ef4444}
 .title{color:#e2e8f0;font-size:14px;font-weight:bold}
-.bkey{background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:6px;padding:6px 11px;font-size:11px;font-weight:bold;cursor:pointer}
+.bkey{background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:28px}
+.bkey.off{border-color:#ef4444;color:#fca5a5}
 .drawer{display:none;margin-bottom:10px;flex-shrink:0}.drawer.open{display:block}
 .ask-row{display:flex;align-items:flex-end;gap:8px;margin-bottom:10px;flex-shrink:0}
 .inp{flex:1;min-width:0;padding:11px 12px;background:#cbd5e1;border:2px solid #475569;border-radius:10px;color:#0f172a;font-family:sans-serif;font-size:16px;line-height:1.35;outline:none;resize:none;max-height:120px;overflow-y:auto}
@@ -30,7 +32,7 @@ html,body{height:100%;margin:0;padding:0;background:#0f0f0f;font-family:sans-ser
 </head>
 <body>
 <div class="bezel"><div class="body">
-<div class="top"><button class="bkey" onclick="togK()">KEY</button><div><span class="led" id="led"></span><span class="title" id="ttl">Bud-E v8</span></div></div>
+<div class="top"><div class="tleft"><button class="bkey" onclick="togK()">KEY</button><button class="bkey" id="mbtn" onclick="togM()"></button></div><div><span class="led" id="led"></span><span class="title" id="ttl">Bud-E v8.6</span></div></div>
 <div class="drawer" id="kd"><input type="password" id="key" class="inp" style="width:100%;font-size:14px;padding:9px" placeholder="Paste Gemini API Key..." oninput="saveK()"></div>
 <div class="ask-row">
 <textarea id="msg" class="inp" rows="1" placeholder="Ask Bud-E..." oninput="grow()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();ask();}"></textarea>
@@ -39,21 +41,37 @@ html,body{height:100%;margin:0;padding:0;background:#0f0f0f;font-family:sans-ser
 <div class="wrap"><button class="mic" id="cbtn" onclick="togC()" title="Tap to Speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button><div class="scr" id="rep">waiting</div></div>
 </div></div>
 <script>
-const P="https:"+"//",SYS="You are Bud-E. Never call yourself P.ai.D or a separate AI. Be calm, steady, respectful, with subtle dry humor. Keep replies concise (1-3 sentences). For Math/TLE, give calm hints.";
-let hist=JSON.parse(localStorage.getItem("bude_hist")||"[]"),on=false,rec=null,aud=new Audio(),qAud=[];
+const P="https:"+"//",SYS="You are Bud-E, a calm, warm, reliable, and genuinely supportive pocket AI companion—never call yourself P.ai.D or a separate AI. Speak naturally like a steady, helpful partner with light, friendly dry humor (never cold, defensive, or overly robotic). Keep replies concise (1-3 sentences). For Math/TLE, give clear, encouraging hints.";
+let hist=JSON.parse(localStorage.getItem("bude_hist")||"[]"),on=false,sent=false,rec=null,aud=new Audio(),qAud=[],muted=localStorage.getItem("bude_mute")==="1";
 if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
-function sync(){const off=!navigator.onLine;document.getElementById("ttl").innerText=off?"Bud-E v8 (OFFLINE)":"Bud-E v8";led(off?"err":"");}
+function sync(){const off=!navigator.onLine;document.getElementById("ttl").innerText=off?"Bud-E v8.6 (OFFLINE)":"Bud-E v8.6";led(off?"err":"");}
+function syncM(){
+  const b=document.getElementById("mbtn");
+  b.innerHTML=muted
+    ?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+    :'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+  b.classList.toggle("off",muted);
+}
+function togM(){muted=!muted;localStorage.setItem("bude_mute",muted?"1":"0");syncM();if(muted)stopV();}
 function saveAll(){localStorage.setItem("bude_hist",JSON.stringify(hist));localStorage.setItem("bude_draft",document.getElementById("msg").value);}
 window.onoffline=sync;window.ononline=sync;window.onpagehide=saveAll;document.onvisibilitychange=()=>{if(document.hidden)saveAll();};
 window.onload=()=>{
-  sync();
+  sync();syncM();
   const k=localStorage.getItem("paid_api_key");if(k)document.getElementById("key").value=k;else document.getElementById("kd").classList.add("open");
   const dr=localStorage.getItem("bude_draft");if(dr){document.getElementById("msg").value=dr;grow();}
 };
 function togK(){document.getElementById("kd").classList.toggle("open");}
 function saveK(){localStorage.setItem("paid_api_key",document.getElementById("key").value.trim());}
 function led(s){document.getElementById("led").className="led"+(s?" "+s:"");}
-function stopV(){aud.pause();qAud=[];if("speechSynthesis"in window)try{speechSynthesis.cancel();}catch(e){}}
+function stopV(){aud.loop=false;aud.pause();aud.currentTime=0;qAud=[];if("speechSynthesis"in window)try{speechSynthesis.cancel();}catch(e){}}
+function unlockA(){
+  if(muted)return;
+  try{
+    aud.src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+    aud.loop=true;
+    aud.play().catch(()=>{});
+  }catch(e){}
+}
 function grow(){const el=document.getElementById("msg");localStorage.setItem("bude_draft",el.value);el.style.height="auto";el.style.height=Math.min(el.scrollHeight,120)+"px";}
 function autoMem(m){
   const lo=m.toLowerCase();
@@ -80,13 +98,18 @@ function startRec(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,rb=document.getElementById("rep"),mi=document.getElementById("msg");
   rec=new SR();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
   rec.onresult=e=>{
-    let full="";
-    for(let i=0;i<e.results.length;i++)full+=e.results[i][0].transcript;
-    mi.value=full.trim();grow();
+    if(!on)return;
+    let finals=[],interim="";
+    for(let i=0;i<e.results.length;i++){
+      const tr=e.results[i][0].transcript.trim();
+      if(e.results[i].isFinal){if(tr&&finals[finals.length-1]!==tr)finals.push(tr);}
+      else interim=tr;
+    }
+    mi.value=(finals.join(" ")+" "+interim).trim();grow();
   };
   rec.onend=()=>{
-    if(on){
-      on=false;document.getElementById("cbtn").classList.remove("on");sync();
+    if(on&&!sent){
+      on=false;sent=true;document.getElementById("cbtn").classList.remove("on");sync();
       if(mi.value.trim())ask();else rb.innerText="waiting";
     }
   };
@@ -99,25 +122,27 @@ function startRec(){
 function togC(){
   const cb=document.getElementById("cbtn"),rb=document.getElementById("rep"),mi=document.getElementById("msg");
   if(on){
-    on=false;cb.classList.remove("on");sync();
+    on=false;sent=true;cb.classList.remove("on");sync();unlockA();
     if(rec)try{rec.stop();}catch(e){}
     if(mi.value.trim())ask();else rb.innerText="waiting";
     return;
   }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){rb.innerText="Voice input unavailable here.";led("err");return;}
-  stopV();mi.value="";grow();on=true;cb.classList.add("on");led("busy");rb.innerText="Listening... tap mic again to send";
+  stopV();unlockA();sent=false;mi.value="";grow();on=true;cb.classList.add("on");led("busy");rb.innerText="Listening... tap mic again to send";
   startRec();
 }
 function spkLocal(t){
-  if(!("speechSynthesis"in window))return;
+  aud.loop=false;
+  if(muted||!("speechSynthesis"in window))return;
   const vs=speechSynthesis.getVoices(),m=vs.filter(x=>/en/i.test(x.lang)&&!/female|woman|girl|samantha|victoria|karen|moira|tessa|fiona|sfg|tpf|iol|gba|gbc|tpd-f|neural2-c|neural2-e|neural2-f/i.test(x.name));
   const v=m.find(x=>/Google UK English Male|Daniel|rjs|gbd|gbb/i.test(x.name))||m.find(x=>/Google US English|Male|iom|tpd/i.test(x.name))||m[0];
   const parts=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];
   parts.forEach(s=>{if(s.trim()){const u=new SpeechSynthesisUtterance(s.trim());if(v)u.voice=v;u.pitch=0.94;u.rate=1.02;speechSynthesis.speak(u);}});
 }
 function playNext(){
-  if(!qAud.length)return;
+  if(muted||!qAud.length){aud.loop=false;return;}
+  aud.loop=false;
   const s=qAud.shift();
   aud.src=P+"api.streamelements"+".c"+"om/kappa/v2/speech?voice=Brian&text="+encodeURIComponent(s);
   aud.onended=playNext;
@@ -126,6 +151,7 @@ function playNext(){
 }
 function spk(t){
   stopV();
+  if(muted)return;
   const clean=t.replace(/[*#_`]/g,"").trim();
   if(!clean)return;
   if(!navigator.onLine){spkLocal(clean);return;}
@@ -145,19 +171,26 @@ function offlineReply(m){
   return "I'm offline right now, so I can't search the web—but I can still chat, tell jokes, solve math, check the time, or read your saved notes.";
 }
 async function ask(){
+  unlockA();
   const k=document.getElementById("key").value.trim(),mi=document.getElementById("msg"),m=mi.value.trim(),rb=document.getElementById("rep");
-  if(!m){rb.innerText="Say or type something first.";led("err");return;}
+  if(!m){stopV();rb.innerText="Say or type something first.";led("err");return;}
   const lo=m.toLowerCase();
-  if(lo==="clear"||lo==="reset"){hist=[];localStorage.removeItem("bude_hist");mi.value="";grow();rb.innerText="Chat memory cleared.";return;}
-  if(lo==="gps"){mi.value="";grow();getGps();return;}
-  if(lo==="forget"){localStorage.removeItem("bude_mem");mi.value="";grow();rb.innerText="Saved notes cleared.";return;}
-  if(lo.startsWith("show ")){pics(m.slice(5).trim());return;}
+  if(lo==="clear"||lo==="reset"){stopV();hist=[];localStorage.removeItem("bude_hist");mi.value="";grow();rb.innerText="Chat memory cleared.";return;}
+  if(lo==="gps"){stopV();mi.value="";grow();getGps();return;}
+  if(lo==="forget"){stopV();localStorage.removeItem("bude_mem");mi.value="";grow();rb.innerText="Saved notes cleared.";return;}
+  if(lo.startsWith("show ")){stopV();pics(m.slice(5).trim());return;}
   autoMem(m);
   if(!navigator.onLine){const ans=offlineReply(m);rb.innerText=ans;mi.value="";grow();saveAll();spk(ans);return;}
-  if(!k){rb.innerText="Tap KEY at the top left to paste your API key.";led("err");document.getElementById("kd").classList.add("open");return;}
+  if(!k){stopV();rb.innerText="Tap KEY at the top left to paste your API key.";led("err");document.getElementById("kd").classList.add("open");return;}
   saveK();led("busy");rb.innerText="Thinking...";let p=m;
   try{
-    if(lo.includes("weather")){const r=await fetch(P+"api.open-meteo"+".c"+"om/v1/forecast?latitude=15.2228&longitude=120.5744&current_weather=true"),d=await r.json();if(d.current_weather)p="Weather Mabalacat: "+d.current_weather.temperature+"°C, wind "+d.current_weather.windspeed+" km/h.";}
+    if(lo.includes("weather")||lo.includes("rain")||lo.includes("sunny")){
+      const r=await fetch(P+"api.open-meteo"+".c"+"om/v1/forecast?latitude=15.2228&longitude=120.5744&current_weather=true"),d=await r.json();
+      if(d.current_weather){
+        const c=d.current_weather.weathercode,sky=c===0?"Clear and sunny":c<4?"Partly cloudy":c<50?"Foggy":c<70?"Drizzling/Raining":c<85?"Rain showers":"Thunderstorm";
+        p="Live Mabalacat Weather: "+sky+", "+d.current_weather.temperature+"°C, wind "+d.current_weather.windspeed+" km/h. Report the sky condition and temperature clearly.";
+      }
+    }
     else if(lo.includes("news")||lo==="today"){const f=encodeURIComponent(P+"news.google"+".c"+"om/rss?hl=en-PH&gl=PH&ceid=PH:en"),r=await fetch(P+"api.rss2json"+".c"+"om/v1/api.json?rss_url="+f),d=await r.json();if(d.items&&d.items.length)p="Headlines:\n"+d.items.slice(0,4).map(i=>"- "+i.title).join("\n");}
   }catch(e){}
   const mem=localStorage.getItem("bude_mem"),mp=mem?" Notes: ["+mem+"].":"";
