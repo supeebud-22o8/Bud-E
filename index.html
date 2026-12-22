@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <link rel="manifest" href="manifest.json">
-<title>Bud-E v7.0</title>
+<title>Bud-E v7.3</title>
 <style>
 body{background:#1e293b;font-family:sans-serif;padding:16px;margin:0;display:flex;justify-content:center}
 .bezel{width:100%;max-width:380px;background:#fff;padding:14px;border-radius:20px;box-sizing:border-box;box-shadow:0 12px 28px rgba(0,0,0,.55)}
@@ -15,16 +15,15 @@ body{background:#1e293b;font-family:sans-serif;padding:16px;margin:0;display:fle
 .title{color:#e2e8f0;font-size:13px;font-weight:bold}
 .bkey{background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:bold;cursor:pointer}
 .drawer{display:none;margin-bottom:8px}.drawer.open{display:block}
-.ask-row{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-.inp{flex:1;min-width:0;box-sizing:border-box;padding:11px 10px;background:#cbd5e1;border:2px solid #475569;border-radius:10px;color:#0f172a;font-size:16px;outline:none}
-.send{padding:11px 14px;background:#16a34a;border:2px solid #090d16;border-radius:10px;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;flex-shrink:0;box-shadow:0 3px 0 #090d16}
+.ask-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.inp{flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;background:#cbd5e1;border:2px solid #475569;border-radius:10px;color:#0f172a;font-size:16px;outline:none}
+.send{padding:11px 16px;background:#16a34a;border:2px solid #090d16;border-radius:10px;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;flex-shrink:0;box-shadow:0 3px 0 #090d16}
 .send:active{transform:translateY(2px);box-shadow:0 1px 0 #090d16}
-.call{width:44px;height:44px;border-radius:50%;background:#2563eb;border:2px solid #090d16;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 3px 0 #090d16}
-.call.on{background:#eab308;color:#0f172a}
 .wrap{position:relative}
-.scr{width:100%;box-sizing:border-box;border:2px solid #334155;border-radius:10px;background:#f8fafc;color:#0f172a;padding:14px 40px 14px 14px;min-height:190px;max-height:260px;overflow-y:auto;font-size:16px;line-height:1.5;white-space:pre-wrap}
+.scr{width:100%;box-sizing:border-box;border:2px solid #334155;border-radius:10px;background:#f8fafc;color:#0f172a;padding:14px 44px 14px 14px;min-height:190px;max-height:260px;overflow-y:auto;font-size:16px;line-height:1.5;white-space:pre-wrap}
 .scr img{width:100%;border-radius:8px;margin-top:8px;display:block}
-.spk{position:absolute;top:8px;right:8px;background:#e2e8f0;border:1px solid #94a3b8;color:#334155;border-radius:6px;padding:6px;z-index:10;cursor:pointer}
+.spk{position:absolute;top:8px;right:8px;background:#e2e8f0;border:1px solid #94a3b8;color:#334155;border-radius:8px;padding:7px;z-index:10;cursor:pointer}
+.spk.on{background:#eab308;border-color:#090d16;color:#0f172a}
 .prev{display:none;margin-top:10px;padding:10px 12px;background:#1e293b;border:2px solid #38bdf8;border-radius:10px;color:#f8fafc;font-size:15px;line-height:1.4;word-wrap:break-word}
 .prev.show{display:block}
 .prev-lbl{font-size:10px;font-weight:bold;color:#38bdf8;letter-spacing:1px;display:block;margin-bottom:3px}
@@ -32,21 +31,21 @@ body{background:#1e293b;font-family:sans-serif;padding:16px;margin:0;display:fle
 </head>
 <body>
 <div class="bezel"><div class="body">
-<div class="top"><div><span class="led" id="led"></span><span class="title" id="ttl">Bud-E v7.0</span></div><button class="bkey" onclick="togK()">KEY</button></div>
+<div class="top"><div><span class="led" id="led"></span><span class="title" id="ttl">Bud-E v7.3</span></div><button class="bkey" onclick="togK()">KEY</button></div>
 <div class="drawer" id="kd"><input type="password" id="key" class="inp" style="width:100%;font-size:14px;padding:8px" placeholder="Paste Gemini API Key..." oninput="saveK()"></div>
 <div class="ask-row">
 <input type="text" id="msg" class="inp" placeholder="Ask Bud-E..." oninput="showPrev()" onfocus="showPrev()" onkeydown="if(event.key==='Enter')ask()">
 <button class="send" onclick="ask()">Send</button>
-<button class="call" id="cbtn" onclick="togC()"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg></button>
 </div>
-<div class="wrap"><button class="spk" onclick="read()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></button><div class="scr" id="rep">waiting</div></div>
+<div class="wrap"><button class="spk" id="cbtn" onclick="togC()" title="Tap to Talk"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></button><div class="scr" id="rep">waiting</div></div>
 <div class="prev" id="pbox"><span class="prev-lbl">YOU ARE TYPING:</span><span id="ptxt"></span></div>
 </div></div>
 <script>
-const P="https:"+"//",SYS="You are Bud-E. Never call yourself P.ai.D or a separate AI. Be calm, steady, respectful, and genuinely helpful—with just a tiny pinch of dry sarcasm (90% friendly, 10% tired pocket gadget). Keep replies concise (1-3 sentences). For Math/TLE, give calm hints.";
+const P="https:"+"//",SYS="You are Bud-E, a male British tactical AI assistant modeled after J.A.R.V.I.S. Never call yourself P.ai.D or a separate AI. Be calm, formal, polite, analytical, and composed—never sassy, theatrical, or overly emotional. Address the user respectfully. Keep replies concise (1-3 sentences). For Math/TLE, give clear, calm hints.";
 let hist=JSON.parse(localStorage.getItem("bude_hist")||"[]"),on=false,rec=null,said="";
-function sync(){const off=!navigator.onLine;document.getElementById("ttl").innerText=off?"Bud-E v7.0 (OFFLINE)":"Bud-E v7.0";led(off?"err":"");}
-function saveAll(){localStorage.setItem("bude_hist",JSON.stringify(hist));localStorage.setItem("bude_draft",document.getElementById("msg").value);const r=document.getElementById("rep").innerText;if(r&&r!=="Thinking..."&&!r.startsWith("Listening"))localStorage.setItem("bude_last",r);}
+if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+function sync(){const off=!navigator.onLine;document.getElementById("ttl").innerText=off?"Bud-E v7.3 (OFFLINE)":"Bud-E v7.3";led(off?"err":"");}
+function saveAll(){localStorage.setItem("bude_hist",JSON.stringify(hist));localStorage.setItem("bude_draft",document.getElementById("msg").value);const r=document.getElementById("rep").innerText;if(r&&r!=="Processing..."&&!r.startsWith("Listening"))localStorage.setItem("bude_last",r);}
 window.onoffline=sync;window.ononline=sync;window.onpagehide=saveAll;document.onvisibilitychange=()=>{if(document.hidden)saveAll();};
 window.onload=()=>{
   sync();
@@ -67,18 +66,18 @@ function autoMem(m){
   }
 }
 function getGps(){
-  const rb=document.getElementById("rep");if(!navigator.geolocation){rb.innerText="GPS isn't supported on this device.";return;}
-  led("busy");rb.innerText="Locking onto GPS satellites...";
-  navigator.geolocation.getCurrentPosition(p=>{sync();rb.innerText="GPS:\nLat: "+p.coords.latitude.toFixed(5)+"\nLon: "+p.coords.longitude.toFixed(5);saveAll();spk("GPS locked.");},()=>{led("err");rb.innerText="Turn on Location in settings first.";});
+  const rb=document.getElementById("rep");if(!navigator.geolocation){rb.innerText="GPS is unavailable on this hardware.";return;}
+  led("busy");rb.innerText="Acquiring GPS coordinates...";
+  navigator.geolocation.getCurrentPosition(p=>{sync();rb.innerText="GPS:\nLat: "+p.coords.latitude.toFixed(5)+"\nLon: "+p.coords.longitude.toFixed(5);saveAll();spk("Coordinates locked.");},()=>{led("err");rb.innerText="Please enable Location services in device settings.";});
 }
 async function pics(q){
-  const rb=document.getElementById("rep");led("busy");rb.innerText="Looking up pictures for "+q+"...";
+  const rb=document.getElementById("rep");led("busy");rb.innerText="Retrieving visuals for "+q+"...";
   try{
     const r=await fetch(P+"en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(q)+"&gsrlimit=3&prop=pageimages|extracts&exintro&explaintext&exsentences=2&piprop=thumbnail&pithumbsize=500&format=json&origin=*"),d=await r.json();
-    if(!d.query){rb.innerText="Nothing found for "+q+".";led("err");return;}
+    if(!d.query){rb.innerText="No visual records found for "+q+".";led("err");return;}
     let h="<b>"+q+":</b>\n";Object.values(d.query.pages).forEach(p=>{h+="\n<b>"+p.title+"</b>\n"+(p.extract||"")+(p.thumbnail?'<img src="'+p.thumbnail.source+'">':'');});
     rb.innerHTML=h;document.getElementById("msg").value="";showPrev();sync();
-  }catch(e){rb.innerText="Offline right now, so I can't fetch pictures.";led("err");}
+  }catch(e){rb.innerText="Offline. Visual retrieval requires a network link.";led("err");}
 }
 function startRec(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,rb=document.getElementById("rep"),mi=document.getElementById("msg");
@@ -112,42 +111,42 @@ function togC(){
   }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){rb.innerText="Voice input unavailable here.";led("err");return;}
-  stopV();said="";mi.value="";showPrev();on=true;cb.classList.add("on");led("busy");rb.innerText="Listening... tap 📞 again when done";
+  stopV();said="";mi.value="";showPrev();on=true;cb.classList.add("on");led("busy");rb.innerText="Listening... tap 🔊 again when finished";
   startRec();
 }
 function spk(t){
   if(!("speechSynthesis"in window))return;stopV();
-  const clean=t.replace(/[*#_`]/g,"").trim();
-  const parts=clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[clean];
-  parts.forEach(s=>{if(s.trim()){const u=new SpeechSynthesisUtterance(s.trim());u.pitch=.95;speechSynthesis.speak(u);}});
+  const vs=speechSynthesis.getVoices(),m=vs.filter(x=>!/female|woman|girl|samantha|victoria|karen|moira|tessa|fiona|sfg|tpf|iol|gba|gbc/i.test(x.name));
+  const v=m.find(x=>/UK English Male|Daniel|en-GB|en_GB|gbd|rjs/i.test(x.name+x.lang))||m.find(x=>/Male|iom|tpd|en-US|en_US/i.test(x.name+x.lang))||vs.find(x=>/en/i.test(x.lang));
+  const clean=t.replace(/[*#_`]/g,"").trim(),parts=clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[clean];
+  parts.forEach(s=>{if(s.trim()){const u=new SpeechSynthesisUtterance(s.trim());if(v)u.voice=v;u.pitch=0.78;u.rate=1.0;speechSynthesis.speak(u);}});
 }
-function read(){const t=document.getElementById("rep").innerText.trim();if(t&&t!=="waiting")spk(t);}
 function offlineReply(m){
   const lo=m.toLowerCase(),mem=localStorage.getItem("bude_mem");
-  if(lo.includes("hello")||lo==="hi"||lo==="hey")return "Hey there. Wi-Fi is off, so I'm running on my local backup brain—still happy to help.";
-  if(lo.includes("how are you"))return "Steady as ever. Running smoothly on local battery power.";
+  if(lo.includes("hello")||lo==="hi"||lo==="hey")return "At your service. Network link is offline; operating on local systems.";
+  if(lo.includes("how are you"))return "All local subsystems are nominal and operating within normal parameters.";
   if(lo.includes("joke"))return "Why do actors break a leg? Because every play has a cast.";
-  if(lo.includes("bored"))return "If you're bored, try testing my math solver, checking your GPS, or telling me something to remember.";
-  if(lo.includes("thank"))return "Anytime. Glad to be useful.";
-  if(lo.includes("time")||lo==="date")return "It's currently "+new Date().toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})+".";
-  if(lo.includes("who are you"))return "I'm Bud-E, your pocket companion.";
-  if(lo.includes("note")||lo.includes("memory"))return mem?"Here's what I remembered: "+mem:"You haven't shared any notes for me to remember yet.";
-  if(/^[0-9+\-*/().\s]+$/.test(m)){try{return "That equals "+Function("return ("+m+")")()+".";}catch(e){}}
-  return "No Wi-Fi right now, so I can't search the web—but I can still chat, do math, tell the time, check GPS, or recall your notes.";
+  if(lo.includes("bored"))return "I recommend running a calculation, checking GPS telemetry, or logging a note.";
+  if(lo.includes("thank"))return "You are welcome.";
+  if(lo.includes("time")||lo==="date")return "Current local time is "+new Date().toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})+".";
+  if(lo.includes("who are you"))return "I am Bud-E, your tactical pocket assistant.";
+  if(lo.includes("note")||lo.includes("memory"))return mem?"Records on file: "+mem:"There are no personal notes logged on file.";
+  if(/^[0-9+\-*/().\s]+$/.test(m)){try{return "The calculated result is "+Function("return ("+m+")")()+".";}catch(e){}}
+  return "Network is offline. I remain available for calculations, time checks, GPS coordinates, and saved notes.";
 }
 async function ask(){
   const k=document.getElementById("key").value.trim(),mi=document.getElementById("msg"),m=mi.value.trim(),rb=document.getElementById("rep");
   document.getElementById("pbox").classList.remove("show");
-  if(!m){rb.innerText="Type something first.";led("err");return;}
+  if(!m){rb.innerText="Please enter or speak a command first.";led("err");return;}
   const lo=m.toLowerCase();
-  if(lo==="clear"||lo==="reset"){hist=[];localStorage.removeItem("bude_hist");localStorage.removeItem("bude_last");mi.value="";showPrev();rb.innerText="Chat memory cleared.";return;}
+  if(lo==="clear"||lo==="reset"){hist=[];localStorage.removeItem("bude_hist");localStorage.removeItem("bude_last");mi.value="";showPrev();rb.innerText="Conversation history cleared.";return;}
   if(lo==="gps"){mi.value="";showPrev();getGps();return;}
   if(lo==="forget"){localStorage.removeItem("bude_mem");mi.value="";showPrev();rb.innerText="Saved notes cleared.";return;}
   if(lo.startsWith("show ")){pics(m.slice(5).trim());return;}
   autoMem(m);
   if(!navigator.onLine){const ans=offlineReply(m);rb.innerText=ans;mi.value="";showPrev();saveAll();spk(ans);return;}
   if(!k){rb.innerText="Tap KEY at the top right and paste your API key first.";led("err");document.getElementById("kd").classList.add("open");return;}
-  saveK();led("busy");rb.innerText="Thinking...";let p=m;
+  saveK();led("busy");rb.innerText="Processing...";let p=m;
   try{
     if(lo.includes("weather")){const r=await fetch(P+"api.open-meteo"+".c"+"om/v1/forecast?latitude=15.2228&longitude=120.5744&current_weather=true"),d=await r.json();if(d.current_weather)p="Weather Mabalacat: "+d.current_weather.temperature+"°C, wind "+d.current_weather.windspeed+" km/h.";}
     else if(lo.includes("news")||lo==="today"){const f=encodeURIComponent(P+"news.google"+".c"+"om/rss?hl=en-PH&gl=PH&ceid=PH:en"),r=await fetch(P+"api.rss2json"+".c"+"om/v1/api.json?rss_url="+f),d=await r.json();if(d.items&&d.items.length)p="Headlines:\n"+d.items.slice(0,4).map(i=>"- "+i.title).join("\n");}
@@ -165,6 +164,4 @@ async function ask(){
 </script>
 </body>
 </html>
-
-
 
