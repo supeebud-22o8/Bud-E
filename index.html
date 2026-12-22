@@ -58,7 +58,7 @@ function saveK(){localStorage.setItem("paid_api_key",document.getElementById("ke
 function led(s){document.getElementById("led").className="led"+(s?" "+s:"");}
 function stopV(){if("speechSynthesis"in window)try{speechSynthesis.cancel();}catch(e){}}
 function showPrev(){const v=document.getElementById("msg").value,pb=document.getElementById("pbox");localStorage.setItem("bude_draft",v);if(v.trim()){pb.classList.add("show");document.getElementById("ptxt").innerText=v;}else pb.classList.remove("show");}
-ifunction autoMem(m){
+function autoMem(m){
   const lo=m.toLowerCase();
   if(/\b(my name is|i am|i'm|i live|i like|i love|my favorite|i'm in grade|i am in grade)\b/.test(lo)){
     const o=localStorage.getItem("bude_mem")||"";
@@ -151,5 +151,6 @@ async function ask(){
 </script>
 </body>
 </html>
+
 
 
