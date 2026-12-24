@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <link rel="manifest" href="manifest.json">
-<title>Bud-E v8.6</title>
+<title>Bud-E v8.9</title>
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;padding:0;background:#0f0f0f;font-family:sans-serif;overflow:hidden}
@@ -32,7 +32,7 @@ html,body{height:100%;margin:0;padding:0;background:#0f0f0f;font-family:sans-ser
 </head>
 <body>
 <div class="bezel"><div class="body">
-<div class="top"><div class="tleft"><button class="bkey" onclick="togK()">KEY</button><button class="bkey" id="mbtn" onclick="togM()"></button></div><div><span class="led" id="led"></span><span class="title" id="ttl">Bud-E v8.6</span></div></div>
+<div class="top"><div class="tleft"><button class="bkey" onclick="togK()">KEY</button><button class="bkey" id="mbtn" onclick="togM()"></button></div><div><span class="led" id="led"></span><span class="title" id="ttl">Bud-E v8.9</span></div></div>
 <div class="drawer" id="kd"><input type="password" id="key" class="inp" style="width:100%;font-size:14px;padding:9px" placeholder="Paste Gemini API Key..." oninput="saveK()"></div>
 <div class="ask-row">
 <textarea id="msg" class="inp" rows="1" placeholder="Ask Bud-E..." oninput="grow()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();ask();}"></textarea>
@@ -42,9 +42,9 @@ html,body{height:100%;margin:0;padding:0;background:#0f0f0f;font-family:sans-ser
 </div></div>
 <script>
 const P="https:"+"//",SYS="You are Bud-E, a calm, warm, reliable, and genuinely supportive pocket AI companion—never call yourself P.ai.D or a separate AI. Speak naturally like a steady, helpful partner with light, friendly dry humor (never cold, defensive, or overly robotic). Keep replies concise (1-3 sentences). For Math/TLE, give clear, encouraging hints.";
-let hist=JSON.parse(localStorage.getItem("bude_hist")||"[]"),on=false,sent=false,rec=null,aud=new Audio(),qAud=[],muted=localStorage.getItem("bude_mute")==="1";
+let hist=JSON.parse(localStorage.getItem("bude_hist")||"[]"),on=false,sent=false,busy=false,rec=null,aud=new Audio(),qAud=[],muted=localStorage.getItem("bude_mute")==="1";
 if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
-function sync(){const off=!navigator.onLine;document.getElementById("ttl").innerText=off?"Bud-E v8.6 (OFFLINE)":"Bud-E v8.6";led(off?"err":"");}
+function sync(){const off=!navigator.onLine;document.getElementById("ttl").innerText=off?"Bud-E v8.9 (OFFLINE)":"Bud-E v8.9";led(off?"err":"");}
 function syncM(){
   const b=document.getElementById("mbtn");
   b.innerHTML=muted
@@ -63,7 +63,7 @@ window.onload=()=>{
 function togK(){document.getElementById("kd").classList.toggle("open");}
 function saveK(){localStorage.setItem("paid_api_key",document.getElementById("key").value.trim());}
 function led(s){document.getElementById("led").className="led"+(s?" "+s:"");}
-function stopV(){aud.loop=false;aud.pause();aud.currentTime=0;qAud=[];if("speechSynthesis"in window)try{speechSynthesis.cancel();}catch(e){}}
+function stopV(){aud.loop=false;aud.onended=null;aud.onerror=null;aud.pause();aud.currentTime=0;qAud=[];if("speechSynthesis"in window)try{speechSynthesis.cancel();}catch(e){}}
 function unlockA(){
   if(muted)return;
   try{
@@ -97,15 +97,22 @@ async function pics(q){
 function startRec(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,rb=document.getElementById("rep"),mi=document.getElementById("msg");
   rec=new SR();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
+  let fixed="";
   rec.onresult=e=>{
     if(!on)return;
-    let finals=[],interim="";
-    for(let i=0;i<e.results.length;i++){
+    let interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
       const tr=e.results[i][0].transcript.trim();
-      if(e.results[i].isFinal){if(tr&&finals[finals.length-1]!==tr)finals.push(tr);}
-      else interim=tr;
+      if(!tr)continue;
+      if(e.results[i].isFinal){
+        const loF=fixed.toLowerCase().replace(/[.!?]+$/,""),loT=tr.toLowerCase();
+        if(!fixed||loT.startsWith(loF))fixed=tr;
+        else if(!loF.endsWith(loT.replace(/[.!?]+$/,"")))fixed=(fixed+" "+tr).trim();
+      }else interim=tr;
     }
-    mi.value=(finals.join(" ")+" "+interim).trim();grow();
+    const loF=fixed.toLowerCase().replace(/[.!?]+$/,""),loI=interim.toLowerCase();
+    mi.value=(interim&&loF&&loI.startsWith(loF))?interim:(fixed+" "+interim).trim();
+    grow();
   };
   rec.onend=()=>{
     if(on&&!sent){
@@ -137,26 +144,27 @@ function spkLocal(t){
   if(muted||!("speechSynthesis"in window))return;
   const vs=speechSynthesis.getVoices(),m=vs.filter(x=>/en/i.test(x.lang)&&!/female|woman|girl|samantha|victoria|karen|moira|tessa|fiona|sfg|tpf|iol|gba|gbc|tpd-f|neural2-c|neural2-e|neural2-f/i.test(x.name));
   const v=m.find(x=>/Google UK English Male|Daniel|rjs|gbd|gbb/i.test(x.name))||m.find(x=>/Google US English|Male|iom|tpd/i.test(x.name))||m[0];
-  const parts=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];
-  parts.forEach(s=>{if(s.trim()){const u=new SpeechSynthesisUtterance(s.trim());if(v)u.voice=v;u.pitch=0.94;u.rate=1.02;speechSynthesis.speak(u);}});
+  const u=new SpeechSynthesisUtterance(t);
+  if(v)u.voice=v;else u.lang="en-GB";
+  u.pitch=0.88;u.rate=1.0;speechSynthesis.speak(u);
 }
 function playNext(){
   if(muted||!qAud.length){aud.loop=false;return;}
   aud.loop=false;
   const s=qAud.shift();
   aud.src=P+"api.streamelements"+".c"+"om/kappa/v2/speech?voice=Brian&text="+encodeURIComponent(s);
-  aud.onended=playNext;
-  aud.onerror=()=>{qAud=[];spkLocal(s);};
-  aud.play().catch(()=>{qAud=[];spkLocal(s);});
+  aud.onended=()=>{if(qAud.length)setTimeout(playNext,450);};
+  aud.onerror=()=>{const rest=[s,...qAud].join(", ");qAud=[];spkLocal(rest);};
+  aud.play().catch(()=>{const rest=[s,...qAud].join(", ");qAud=[];spkLocal(rest);});
 }
 function spk(t){
   stopV();
   if(muted)return;
-  const clean=t.replace(/[*#_`]/g,"").trim();
+  const clean=t.replace(/[*#_`]/g,"").replace(/\b(Mr|Mrs|Ms|Dr|St)\./gi,"$1").replace(/(\d)\.(\d)/g,"$1 point $2").trim();
   if(!clean)return;
   if(!navigator.onLine){spkLocal(clean);return;}
-  const parts=clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[clean];
-  parts.forEach(s=>{if(s.trim())qAud.push(s.trim().slice(0,220));});
+  const parts=clean.split(/(?<=[.!?])\s+/).map(s=>s.replace(/[.!?]+$/,"").trim()).filter(Boolean);
+  qAud=parts.length?parts:[clean];
   playNext();
 }
 function offlineReply(m){
@@ -171,6 +179,7 @@ function offlineReply(m){
   return "I'm offline right now, so I can't search the web—but I can still chat, tell jokes, solve math, check the time, or read your saved notes.";
 }
 async function ask(){
+  if(busy)return;
   unlockA();
   const k=document.getElementById("key").value.trim(),mi=document.getElementById("msg"),m=mi.value.trim(),rb=document.getElementById("rep");
   if(!m){stopV();rb.innerText="Say or type something first.";led("err");return;}
@@ -182,28 +191,33 @@ async function ask(){
   autoMem(m);
   if(!navigator.onLine){const ans=offlineReply(m);rb.innerText=ans;mi.value="";grow();saveAll();spk(ans);return;}
   if(!k){stopV();rb.innerText="Tap KEY at the top left to paste your API key.";led("err");document.getElementById("kd").classList.add("open");return;}
-  saveK();led("busy");rb.innerText="Thinking...";let p=m;
+  busy=true;saveK();led("busy");rb.innerText="Thinking...";let extra="";
   try{
     if(lo.includes("weather")||lo.includes("rain")||lo.includes("sunny")){
       const r=await fetch(P+"api.open-meteo"+".c"+"om/v1/forecast?latitude=15.2228&longitude=120.5744&current_weather=true"),d=await r.json();
       if(d.current_weather){
         const c=d.current_weather.weathercode,sky=c===0?"Clear and sunny":c<4?"Partly cloudy":c<50?"Foggy":c<70?"Drizzling/Raining":c<85?"Rain showers":"Thunderstorm";
-        p="Live Mabalacat Weather: "+sky+", "+d.current_weather.temperature+"°C, wind "+d.current_weather.windspeed+" km/h. Report the sky condition and temperature clearly.";
+        extra+=" [Live Mabalacat Weather: "+sky+", "+d.current_weather.temperature+"°C, wind "+d.current_weather.windspeed+" km/h]";
       }
     }
-    else if(lo.includes("news")||lo==="today"){const f=encodeURIComponent(P+"news.google"+".c"+"om/rss?hl=en-PH&gl=PH&ceid=PH:en"),r=await fetch(P+"api.rss2json"+".c"+"om/v1/api.json?rss_url="+f),d=await r.json();if(d.items&&d.items.length)p="Headlines:\n"+d.items.slice(0,4).map(i=>"- "+i.title).join("\n");}
+    if(lo.includes("news")||lo.includes("headlines")){
+      const f=encodeURIComponent(P+"news.google"+".c"+"om/rss?hl=en-PH&gl=PH&ceid=PH:en"),r=await fetch(P+"api.rss2json"+".c"+"om/v1/api.json?rss_url="+f),d=await r.json();
+      if(d.items&&d.items.length)extra+=" [Live PH Headlines: "+d.items.slice(0,4).map(i=>i.title).join(" | ")+"]";
+    }
   }catch(e){}
   const mem=localStorage.getItem("bude_mem"),mp=mem?" Notes: ["+mem+"].":"";
-  hist.push({role:"user",parts:[{text:p}]});if(hist.length>10)hist=hist.slice(-10);
+  hist.push({role:"user",parts:[{text:m}]});if(hist.length>10)hist=hist.slice(-10);
   try{
     const url=P+"generativelanguage.googleapis"+".c"+"om/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(k);
-    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:SYS+mp+" Time: "+new Date().toLocaleString()}]},contents:hist})});
+    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:SYS+mp+extra+" Time: "+new Date().toLocaleString()}]},contents:hist})});
     const d=await res.json();
     if(d.candidates&&d.candidates[0]){const rt=d.candidates[0].content.parts[0].text;rb.innerText=rt;mi.value="";grow();sync();hist.push({role:"model",parts:[{text:rt}]});saveAll();spk(rt);}
-    else{hist.pop();led("err");rb.innerText="Error: "+(d.error?d.error.message:"Cooldown");}
-  }catch(e){hist.pop();led("err");rb.innerText="Error: "+e.message;}
+    else{stopV();hist.pop();led("err");rb.innerText="Error: "+(d.error?d.error.message:"Cooldown");}
+  }catch(e){stopV();hist.pop();led("err");rb.innerText="Error: "+e.message;}
+  busy=false;
 }
 </script>
 </body>
 </html>
+
 
